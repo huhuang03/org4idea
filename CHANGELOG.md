@@ -3,6 +3,10 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
 
+## [0.5.2] - Unreleased
+### Changed
+- Replace deprecated IntelliJ APIs for file types, live templates, parser spacing, icons and localized messages.
+
 ## [0.5.1] - 2026-10-24
 ### Fixed
 - Replace removed WriteCommandAction.Simple usages in outline insertion with the supported builder API for IntelliJ Platform 2026.2+.

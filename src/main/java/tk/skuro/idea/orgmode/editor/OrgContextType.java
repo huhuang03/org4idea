@@ -15,7 +15,7 @@ import tk.skuro.idea.orgmode.OrgLanguage;
 public class OrgContextType extends FileTypeBasedContextType {
 
     protected OrgContextType() {
-        super("Org", "Org", OrgFileType.INSTANCE);
+        super("Org", OrgFileType.INSTANCE);
     }
 
     @Override
