@@ -96,37 +96,27 @@ public class NewOutlineSameLevel extends AnAction {
     }
 
     private void addText(@NotNull final Editor editor, @NotNull final PsiFile file, final int offset, @NotNull final String text) {
-        new WriteCommandAction.Simple<String>(editor.getProject(), file) {
-            private boolean isNewlineBefore(final int offset) {
-                final String text = editor.getDocument().getText();
-                return offset == 0 || offset > 0 && offset <= text.length() && '\n' == text.charAt(offset - 1);
-            }
-
-            @Override
-            protected void run() throws Throwable {
-                final Document document = editor.getDocument();
-                final String textToEnter = isNewlineBefore(offset) ? text : "\n" + text;
-                document.insertString(offset, textToEnter);
-                editor.getCaretModel().getCurrentCaret().moveToOffset(offset + textToEnter.length());
-            }
-        }.execute();
+        WriteCommandAction.writeCommandAction(file).withName("New Outline").run(() -> {
+            final Document document = editor.getDocument();
+            final String currentText = document.getText();
+            final boolean isNewlineBefore = offset == 0 ||
+                    offset > 0 && offset <= currentText.length() && '\n' == currentText.charAt(offset - 1);
+            final String textToEnter = isNewlineBefore ? text : "\n" + text;
+            document.insertString(offset, textToEnter);
+            editor.getCaretModel().getCurrentCaret().moveToOffset(offset + textToEnter.length());
+        });
     }
 
     private void addTextAndGoBackOne(@NotNull final Editor editor, @NotNull final PsiFile file, final int offset, @NotNull final String text) {
-        new WriteCommandAction.Simple<String>(editor.getProject(), file) {
-            private boolean isNewlineBefore(final int offset) {
-                final String text = editor.getDocument().getText();
-                return offset > 0 && offset <= text.length() && '\n' == text.charAt(offset - 1);
-            }
-
-            @Override
-            protected void run() throws Throwable {
-                final Document document = editor.getDocument();
-                final String textToEnter = isNewlineBefore(offset) ? text : "\n" + text;
-                document.insertString(offset, textToEnter);
-                editor.getCaretModel().getCurrentCaret().moveToOffset(offset + textToEnter.length() - 1);
-            }
-        }.execute();
+        WriteCommandAction.writeCommandAction(file).withName("New Outline").run(() -> {
+            final Document document = editor.getDocument();
+            final String currentText = document.getText();
+            final boolean isNewlineBefore = offset > 0 && offset <= currentText.length() &&
+                    '\n' == currentText.charAt(offset - 1);
+            final String textToEnter = isNewlineBefore ? text : "\n" + text;
+            document.insertString(offset, textToEnter);
+            editor.getCaretModel().getCurrentCaret().moveToOffset(offset + textToEnter.length() - 1);
+        });
     }
 
     private PsiElement findNextOutlineSameDepthOrHigher(PsiElement element) {

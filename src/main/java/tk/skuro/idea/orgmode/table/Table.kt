@@ -16,11 +16,13 @@ data class Pos(val row: Int, val col: Int)
  */
 class Table {
     val hasHeader: Boolean
+    private val hasTrailingNewline: Boolean
     val cells: MutableList<Cell>
 
-    constructor(cells: List<Cell>, hasHeader: Boolean) {
+    constructor(cells: List<Cell>, hasHeader: Boolean, hasTrailingNewline: Boolean = false) {
         this.cells = cells.toMutableList()
         this.hasHeader = hasHeader
+        this.hasTrailingNewline = hasTrailingNewline
     }
 
     fun calcText(): String {
@@ -32,7 +34,8 @@ class Table {
         for (i in 1 until calcRow()) {
             lines.add(calcTextForRow(i))
         }
-        return lines.joinToString("\n")
+        val text = lines.joinToString("\n")
+        return if (hasTrailingNewline) "$text\n" else text
     }
 
     /**
@@ -45,8 +48,8 @@ class Table {
     }
 
     private fun calcTextForDivider(): String {
-        val firstRow = getCellsForRow(0)
-        return firstRow.map { it.text.count() }.joinToString(" | ") { "*".repeat(it) }
+        val content = 0.until(calcCol()).map { calcWidthFor(it) }.joinToString("-+-") { "-".repeat(it) }
+        return "|-$content-|"
     }
 
     private fun getCellsForRow(row: Int): List<Cell> {
@@ -147,25 +150,30 @@ class Table {
             val beginLine = document.getLineNumber(tablePsi.startOffset)
             val endLine = document.getLineNumber(tablePsi.endOffset)
             for (line in beginLine..endLine) {
-                val row = line - beginLine
+                var row = line - beginLine
                 if (row == 1 && hasHeader) {
                     continue
+                }
+                if (hasHeader && row > 1) {
+                    // minus the divider line
+                    row -= 1
                 }
 
                 // parse a line
                 val startPos = document.getLineStartOffset(line)
                 val parsedLine = parseLine(document.getText(TextRange(startPos, document.getLineEndOffset(line))))
+
                 cells.addAll(parsedLine.mapIndexed { index, item ->
                     Cell(
-                        line,
+                        row,
                         index,
-                        item.offset + startPos,
+                        item.offset + (startPos - tablePsi.startOffset),
                         item.text
                     )
                 })
             }
             tablePsi.startOffset
-            return Table(cells, hasHeader)
+            return Table(cells, hasHeader, tablePsi.text.endsWith("\n"))
         }
     }
 

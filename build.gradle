@@ -62,3 +62,14 @@ dependencies {
 kotlin {
     jvmToolchain(17)
 }
+// Verify both the minimum supported platform and the release that removed legacy write commands.
+runPluginVerifier {
+    ideVersions = ['IC-2023.2.6', 'IU-2026.2.3']
+    verifierVersion = '1.410'
+    failureLevel = [
+        org.jetbrains.intellij.tasks.RunPluginVerifierTask.FailureLevel.COMPATIBILITY_PROBLEMS,
+        org.jetbrains.intellij.tasks.RunPluginVerifierTask.FailureLevel.INTERNAL_API_USAGES,
+        org.jetbrains.intellij.tasks.RunPluginVerifierTask.FailureLevel.MISSING_DEPENDENCIES,
+        org.jetbrains.intellij.tasks.RunPluginVerifierTask.FailureLevel.INVALID_PLUGIN
+    ]
+}

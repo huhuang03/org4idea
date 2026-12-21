@@ -36,6 +36,24 @@ These feature only requires some Intellij customisation of the plugin, and basic
 - [ ] the one you might [[https://github.com/skuro/org4idea/issues][suggest or implement]]
 - [ ] Line marker
 
+* Build and compatibility checks
+
+Use JDK 17 for compilation. Before uploading a release, run:
+
+#+begin_src sh
+./gradlew test buildPlugin runPluginVerifier
+#+end_src
+
+The verifier checks IntelliJ IDEA 2023.2.6 (the minimum supported platform)
+and 2026.2.3. Compatibility errors, internal API usages, missing dependencies,
+and invalid plugin packages fail verification. Reports are written to
+=build/reports/pluginVerifier= and the uploadable ZIP to =build/distributions=.
+
+Marketplace may restrict an already published version independently of the
+source descriptor. A local fix does not remove that restriction: upload the
+new version and check its Marketplace verification results before requesting
+that JetBrains reconsider an existing restriction.
+
 * Credits
 
 - Project author :: [[http://skuro.tk][Carlo Sciolla]]

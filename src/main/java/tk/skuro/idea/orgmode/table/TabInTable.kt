@@ -45,12 +45,12 @@ open class TabInTable : AnAction() {
             val newPos = table.doTabAtOffset(offset - tablePsi.startOffset)
             val newText = table.calcText()
             if (newText != tablePsi.text) {
-                WriteCommandAction.runWriteCommandAction(tablePsi.project) {
+                WriteCommandAction.writeCommandAction(file).withName("Format OrgMode Table").run<RuntimeException> {
                     document.replaceString(tablePsi.startOffset, tablePsi.endOffset, newText)
                 }
             }
             val newOffset = table.calcOffset(newPos) ?: return
-            editor.caretModel.moveToOffset(newOffset)
+            editor.caretModel.moveToOffset(tablePsi.startOffset + newOffset)
         } catch (t: Throwable) {
             logger.error(t)
         }

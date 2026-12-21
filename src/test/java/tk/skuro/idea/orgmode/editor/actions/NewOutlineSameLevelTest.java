@@ -4,7 +4,10 @@ import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext;
+import com.intellij.openapi.command.undo.UndoManager;
 import com.intellij.openapi.editor.Editor;
+import com.intellij.openapi.fileEditor.TextEditor;
+import com.intellij.openapi.fileEditor.impl.text.TextEditorProvider;
 import com.intellij.psi.PsiFile;
 import com.intellij.testFramework.TestActionEvent;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
@@ -83,6 +86,33 @@ public class NewOutlineSameLevelTest extends BasePlatformTestCase {
             "* ";
         moveCaretAddOutlineAndAssertCaret(textBeforeCaret.length(), orgText, expectedOrgTextBeforeCaret.length());
 
+    }
+
+    @Test
+    public void testNewOutlineAtEndCanBeUndone() {
+        final String original = "* First\nBody";
+        moveCaretAddOutlineAndAssertCaret(0, original, original.length() + 3);
+        myFixture.checkResult(original + "\n* ");
+        assertUndoRestores(original);
+    }
+
+    @Test
+    public void testNewOutlineBeforeFollowingOutlineCanBeUndone() {
+        final String original = "* First\nBody\n* Second";
+        moveCaretAddOutlineAndAssertCaret(0, original, "* First\nBody\n* ".length());
+        myFixture.checkResult("* First\nBody\n* \n* Second");
+        assertUndoRestores(original);
+    }
+
+    private void assertUndoRestores(String original) {
+        final UndoManager undoManager =
+                UndoManager.getInstance(getProject());
+        final TextEditor fileEditor =
+                TextEditorProvider.getInstance()
+                        .getTextEditor(myFixture.getEditor());
+        assertTrue("Outline insertion must be undoable", undoManager.isUndoAvailable(fileEditor));
+        undoManager.undo(fileEditor);
+        myFixture.checkResult(original);
     }
 
     private void addOutlineAndAssertCaret(final String text, final int position) {
